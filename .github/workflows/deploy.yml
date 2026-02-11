@@ -1,0 +1,31 @@
+name: Deploy to Kubernetes
+
+on:
+  push:
+    branches:
+      - staging
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+
+    - name: Show branch
+      run: echo "Deploying branch $GITHUB_REF"
+
+    - name: Set environment
+      run: |
+        if [[ "${GITHUB_REF##*/}" == "staging" ]]; then
+          echo "NAMESPACE=staging" >> $GITHUB_ENV
+        else
+          echo "NAMESPACE=production" >> $GITHUB_ENV
+        fi
+
+    - name: Simulate deployment
+      run: |
+        echo "Deploying to namespace: $NAMESPACE"
+        echo "kubectl apply -f k8s/ -n $NAMESPACE"
